@@ -12,13 +12,15 @@ export default async function StudioPage() {
     .eq("id", user!.id)
     .single();
 
+    
+
   return (
     <main className="max-w-3xl mx-auto p-4">
       <header className="flex items-center justify-between py-4">
         <h1 className="text-xl font-semibold">AI Songwriting Studio</h1>
         <div className="flex items-center gap-4">
           <span className="rounded-full bg-amber-100 text-amber-900 px-3 py-1 text-sm">
-            Credits: {profile?.credits ?? "–"}
+            Credits: {profile?.credits?? "–"}
           </span>
           <SignOutButton />
         </div>
