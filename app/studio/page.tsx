@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
-import SignOutButton from "@/components/SignOutButton";
+import AppHeader from "@/components/AppHeader";
+import StudioClient from "@/components/StudioClient";
 
 export default async function StudioPage() {
   const supabase = await createClient();
@@ -12,20 +13,10 @@ export default async function StudioPage() {
     .eq("id", user!.id)
     .single();
 
-    
-
   return (
-    <main className="max-w-3xl mx-auto p-4">
-      <header className="flex items-center justify-between py-4">
-        <h1 className="text-xl font-semibold">AI Songwriting Studio</h1>
-        <div className="flex items-center gap-4">
-          <span className="rounded-full bg-amber-100 text-amber-900 px-3 py-1 text-sm">
-            Credits: {profile?.credits?? "–"}
-          </span>
-          <SignOutButton />
-        </div>
-      </header>
-      <p className="text-gray-600">Studio coming on Day 2.</p>
+    <main className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
+      <AppHeader />
+      <StudioClient initialCredits={profile?.credits ?? 0} />
     </main>
   );
 }
