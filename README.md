@@ -2,7 +2,7 @@
 
 A small Next.js app with two AI features: a lyric generator and a music prompt generator, backed by a credits system.
 
-**Live app:** [your Vercel URL]
+**Live app:** https://songwriting-studio-nine.vercel.app/login
 **Test login:** temp@example.com / abc12*
 
 ## Features
