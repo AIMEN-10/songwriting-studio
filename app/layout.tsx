@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { Fraunces, Instrument_Sans } from "next/font/google";
+import { Bricolage_Grotesque, Fraunces } from "next/font/google";
 import "./globals.css";
 
+const bricolage = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-bricolage" });
 const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces" });
-const instrument = Instrument_Sans({ subsets: ["latin"], variable: "--font-instrument" });
 
 export const metadata: Metadata = {
   title: "Songwriting Studio",
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${fraunces.variable} ${instrument.variable}`}>
+    <html lang="en" className={`${bricolage.variable} ${fraunces.variable}`}>
       <body>{children}</body>
     </html>
   );

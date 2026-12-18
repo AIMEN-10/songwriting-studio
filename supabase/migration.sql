@@ -16,7 +16,7 @@ create table public.generations (
 );
 create index generations_user_created_idx on public.generations (user_id, created_at desc);
 
--- Auto-create a profile with 10 credits on signup
+-- New users get a profile with 10 credits
 create or replace function public.handle_new_user()
 returns trigger language plpgsql security definer set search_path = public as $$
 begin
@@ -28,13 +28,17 @@ create trigger on_auth_user_created
 after insert on auth.users
 for each row execute function public.handle_new_user();
 
--- Row level security: read-only access to own rows
+-- Row level security: users can only read their own rows
 alter table public.profiles enable row level security;
 alter table public.generations enable row level security;
-create policy "read own profile" on public.profiles for select using (auth.uid() = id);
-create policy "read own generations" on public.generations for select using (auth.uid() = user_id);
+grant select on public.profiles to authenticated;
+grant select on public.generations to authenticated;
+create policy "read own profile" on public.profiles
+  for select to authenticated using (auth.uid() = id);
+create policy "read own generations" on public.generations
+  for select to authenticated using (auth.uid() = user_id);
 
--- Atomic reserve: deducts credits only if enough remain
+-- Atomically reserve credits (fails if balance is too low)
 create or replace function public.reserve_credits(p_cost int, p_type text, p_input jsonb)
 returns uuid language plpgsql security definer set search_path = public as $$
 declare gen_id uuid;
@@ -49,7 +53,7 @@ begin
   return gen_id;
 end $$;
 
--- Mark success and store output
+-- Mark a generation as successful and store the output
 create or replace function public.complete_generation(p_gen uuid, p_output text)
 returns void language plpgsql security definer set search_path = public as $$
 begin
@@ -57,7 +61,7 @@ begin
    where id = p_gen and user_id = auth.uid() and status = 'pending';
 end $$;
 
--- Refund on failure (only for your own pending generations)
+-- Refund credits when the AI call fails
 create or replace function public.refund_credits(p_gen uuid)
 returns void language plpgsql security definer set search_path = public as $$
 declare g generations;
@@ -70,7 +74,6 @@ begin
   end if;
 end $$;
 
--- Only logged-in users may call these
 revoke execute on function public.reserve_credits(int, text, jsonb) from public, anon;
 revoke execute on function public.complete_generation(uuid, text) from public, anon;
 revoke execute on function public.refund_credits(uuid) from public, anon;

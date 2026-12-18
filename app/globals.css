@@ -1,20 +1,22 @@
 @import "tailwindcss";
 
 @theme {
-  --color-paper: #f2f4fa;
+  --color-paper: #f5f3ff;
   --color-sheet: #ffffff;
-  --color-ink: #1c2240;
-  --color-ink-soft: #5b6285;
-  --color-line: #d9deee;
-  --color-accent: #3d4fd6;
-  --color-accent-deep: #2a38a8;
-  --color-amber: #f0a62e;
+  --color-ink: #16133a;
+  --color-ink-soft: #5f5b86;
+  --color-line: #e2def6;
+  --color-accent: #5b3df5;
+  --color-accent-deep: #4527d6;
+  --color-pink: #f0457a;
+  --color-amber: #ffb020;
   --color-danger: #b4232f;
 }
 
 @theme inline {
-  --font-display: var(--font-fraunces), Georgia, serif;
-  --font-sans: var(--font-instrument), system-ui, sans-serif;
+  --font-sans: var(--font-bricolage), system-ui, sans-serif;
+  --font-display: var(--font-bricolage), system-ui, sans-serif;
+  --font-lyric: var(--font-fraunces), Georgia, serif;
 }
 
 :root {
@@ -38,4 +40,29 @@ body {
     var(--color-line) 27px 28px
   );
   background-position: 0 6px;
+}
+
+/* Waveform */
+.eq-bar {
+  transform-origin: bottom;
+  transform: scaleY(var(--h));
+  transition: background-color 0.3s;
+}
+.eq-live {
+  animation: eq var(--d, 1.1s) ease-in-out infinite;
+  animation-delay: var(--delay, 0s);
+}
+@keyframes eq {
+  0%,
+  100% {
+    transform: scaleY(0.15);
+  }
+  50% {
+    transform: scaleY(var(--h));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .eq-live {
+    animation: none;
+  }
 }

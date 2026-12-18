@@ -2,6 +2,7 @@
 import { useState } from "react";
 import CopyButton from "@/components/CopyButton";
 import CreditMeter from "@/components/CreditMeter";
+import Waveform from "@/components/Waveform";
 
 const GENRES = ["Pop", "Rap", "Rock", "R&B", "Country", "Electronic", "Jazz", "Lo-fi"];
 const MOODS = ["Happy", "Sad", "Romantic", "Energetic", "Calm", "Dark", "Nostalgic"];
@@ -10,8 +11,11 @@ const INSTRUMENTS = ["Piano", "Acoustic guitar", "Electric guitar", "Bass", "Dru
 const VOCALS = ["Male vocals", "Female vocals", "Duet", "Choir", "Rap flow", "Instrumental (no vocals)"];
 const TEMPOS = ["Slow (60-80 BPM)", "Medium (90-110 BPM)", "Upbeat (120-140 BPM)", "High energy (150+ BPM)"];
 
+const LYRIC_IDEAS = ["A road trip with old friends", "Moving to a new city alone", "A late-night love letter"];
+const PROMPT_IDEAS = ["A dreamy late-night drive", "Rainy day study beats", "Summer festival anthem"];
+
 const field =
-  "w-full rounded-lg border border-line bg-sheet px-3.5 py-2.5 text-[15px] text-ink placeholder:text-ink-soft/60 focus-visible:border-accent";
+  "w-full rounded-xl border border-line bg-sheet px-3.5 py-2.5 text-[15px] text-ink placeholder:text-ink-soft/60 focus-visible:border-accent";
 const label = "mb-1.5 block text-sm font-medium text-ink";
 
 function Select({
@@ -29,6 +33,23 @@ function Select({
         <option key={o}>{o}</option>
       ))}
     </select>
+  );
+}
+
+function Ideas({ items, onPick }: { items: string[]; onPick: (v: string) => void }) {
+  return (
+    <div className="mt-2 flex flex-wrap gap-2">
+      {items.map((t) => (
+        <button
+          type="button"
+          key={t}
+          onClick={() => onPick(t)}
+          className="rounded-full border border-dashed border-line px-3 py-1 text-xs text-ink-soft hover:border-accent hover:text-accent-deep"
+        >
+          {t}
+        </button>
+      ))}
+    </div>
   );
 }
 
@@ -58,6 +79,7 @@ export default function StudioClient({ initialCredits }: { initialCredits: numbe
 
   const cost = tab === "lyrics" ? 5 : 2;
   const notEnough = credits < cost;
+  const shown: Kind = result ? resultKind : tab;
 
   async function submit(url: string, body: object, kind: Kind) {
     setLoading(true);
@@ -92,35 +114,45 @@ export default function StudioClient({ initialCredits }: { initialCredits: numbe
   }
 
   const tabClass = (active: boolean) =>
-    `rounded-lg px-4 py-2.5 text-left transition-colors ${
-      active ? "bg-sheet shadow-sm text-ink" : "text-ink-soft hover:text-ink"
+    `flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors ${
+      active ? "bg-ink text-white" : "text-ink-soft hover:text-ink"
     }`;
 
-  const panelTitle = (resultKind === "lyrics" && result) || (!result && tab === "lyrics")
-    ? "Lyric sheet"
-    : "Music prompt";
+  const submitClass =
+    "w-full rounded-xl bg-accent px-5 py-3.5 font-semibold text-white shadow-[0_8px_20px_-8px_rgba(91,61,245,0.7)] hover:bg-accent-deep disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none";
 
   return (
     <div>
-      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-        <h1 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">
-          What are we writing today?
-        </h1>
-        <CreditMeter credits={credits} />
-      </div>
+      {/* Monitor panel */}
+      <section className="relative mb-8 overflow-hidden rounded-3xl bg-ink px-6 pt-7 text-white sm:px-10 sm:pt-9">
+        <div className="flex flex-wrap items-start justify-between gap-6">
+          <div className="max-w-lg">
+            <h1 className="text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">
+              What are we writing today?
+            </h1>
+            <p className="mt-3 text-white/65">
+              Choose lyrics or a music prompt, fill in the details, and generate.
+            </p>
+          </div>
+          <CreditMeter credits={credits} tone="dark" />
+        </div>
+        <div className="-mx-6 mt-8 h-20 px-6 sm:-mx-10 sm:px-10">
+          <Waveform active={loading} />
+        </div>
+      </section>
 
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,430px)_minmax(0,1fr)]">
-        {/* Left: controls */}
-        <div>
-          <div role="tablist" className="mb-6 grid grid-cols-2 gap-1 rounded-xl bg-line/60 p-1">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,440px)_minmax(0,1fr)]">
+        {/* Controls */}
+        <div className="rounded-2xl border border-line bg-sheet p-5 shadow-[0_12px_30px_-16px_rgba(91,61,245,0.3)] sm:p-6">
+          <div role="tablist" className="mb-6 grid grid-cols-2 gap-1 rounded-2xl bg-paper p-1">
             <button
               role="tab"
               aria-selected={tab === "lyrics"}
               onClick={() => switchTab("lyrics")}
               className={tabClass(tab === "lyrics")}
             >
-              <span className="block text-sm font-semibold">Lyrics</span>
-              <span className="block text-xs text-ink-soft">5 credits</span>
+              Lyrics
+              <span className="rounded-full bg-amber px-2 py-0.5 text-xs font-bold text-ink">5</span>
             </button>
             <button
               role="tab"
@@ -128,8 +160,8 @@ export default function StudioClient({ initialCredits }: { initialCredits: numbe
               onClick={() => switchTab("prompt")}
               className={tabClass(tab === "prompt")}
             >
-              <span className="block text-sm font-semibold">Music prompt</span>
-              <span className="block text-xs text-ink-soft">2 credits</span>
+              Music prompt
+              <span className="rounded-full bg-amber px-2 py-0.5 text-xs font-bold text-ink">2</span>
             </button>
           </div>
 
@@ -152,19 +184,17 @@ export default function StudioClient({ initialCredits }: { initialCredits: numbe
                   placeholder="Missing home during a rainy night in a new city"
                   className={field}
                 />
+                <Ideas items={LYRIC_IDEAS} onPick={setTopic} />
               </div>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
                 <div><label className={label}>Genre</label><Select value={genre} onChange={setGenre} options={GENRES} /></div>
                 <div><label className={label}>Mood</label><Select value={mood} onChange={setMood} options={MOODS} /></div>
                 <div><label className={label}>Language</label><Select value={language} onChange={setLanguage} options={LANGUAGES} /></div>
               </div>
-              <button
-                type="submit"
-                disabled={loading || notEnough}
-                className="w-full rounded-lg bg-accent px-5 py-3 font-semibold text-white hover:bg-accent-deep disabled:cursor-not-allowed disabled:opacity-50"
-              >
+              <button type="submit" disabled={loading || notEnough} className={submitClass}>
                 {loading ? "Writing..." : "Generate lyrics"}
               </button>
+              <p className="text-center text-xs text-ink-soft">Uses 5 credits</p>
             </form>
           ) : (
             <form
@@ -190,6 +220,7 @@ export default function StudioClient({ initialCredits }: { initialCredits: numbe
                   placeholder="A dreamy late-night drive soundtrack"
                   className={field}
                 />
+                <Ideas items={PROMPT_IDEAS} onPick={setIdea} />
               </div>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div><label className={label}>Genre</label><Select value={pGenre} onChange={setPGenre} options={GENRES} /></div>
@@ -220,18 +251,15 @@ export default function StudioClient({ initialCredits }: { initialCredits: numbe
                   })}
                 </div>
               </div>
-              <button
-                type="submit"
-                disabled={loading || notEnough}
-                className="w-full rounded-lg bg-accent px-5 py-3 font-semibold text-white hover:bg-accent-deep disabled:cursor-not-allowed disabled:opacity-50"
-              >
+              <button type="submit" disabled={loading || notEnough} className={submitClass}>
                 {loading ? "Building prompt..." : "Generate prompt"}
               </button>
+              <p className="text-center text-xs text-ink-soft">Uses 2 credits</p>
             </form>
           )}
 
           {notEnough && !loading && (
-            <p className="mt-3 text-sm text-ink-soft">
+            <p className="mt-3 rounded-lg bg-amber/20 p-3 text-sm text-ink">
               You have {credits} credits. {tab === "lyrics" ? "Lyrics need 5." : "Prompts need 2."}
             </p>
           )}
@@ -245,37 +273,49 @@ export default function StudioClient({ initialCredits }: { initialCredits: numbe
           )}
         </div>
 
-        {/* Right: the sheet */}
+        {/* Result sheet */}
         <section
           aria-live="polite"
-          className="min-h-[360px] overflow-hidden rounded-2xl border border-line bg-sheet"
+          className="min-h-[380px] overflow-hidden rounded-2xl border border-line bg-sheet shadow-[0_12px_30px_-16px_rgba(91,61,245,0.3)]"
         >
-          <div className="flex items-center justify-between border-b border-line px-5 py-3">
-            <h2 className="font-display text-lg font-semibold">{panelTitle}</h2>
+          <div className="flex items-center justify-between border-b border-line px-5 py-3.5">
+            <h2 className="text-lg font-semibold">
+              {shown === "lyrics" ? "Lyric sheet" : "Music prompt"}
+            </h2>
             {result && !loading && <CopyButton text={result} />}
           </div>
 
           {loading ? (
-            <div className="space-y-4 px-6 py-6" aria-label="Generating">
-              {[90, 70, 82, 55, 78, 40, 85, 62].map((w, i) => (
-                <div
-                  key={i}
-                  className="h-3 rounded-full bg-line motion-safe:animate-pulse"
-                  style={{ width: `${w}%` }}
-                />
-              ))}
+            <div className="px-6 py-6" aria-label="Generating">
+              <p className="mb-5 text-sm font-medium text-accent-deep">
+                {tab === "lyrics" ? "Writing your lyrics..." : "Building your prompt..."}
+              </p>
+              <div className="space-y-4">
+                {[90, 70, 82, 55, 78, 40, 85, 62].map((w, i) => (
+                  <div
+                    key={i}
+                    className="h-3 rounded-full bg-line motion-safe:animate-pulse"
+                    style={{ width: `${w}%` }}
+                  />
+                ))}
+              </div>
             </div>
           ) : result ? (
             resultKind === "lyrics" ? (
-              <pre className="ruled whitespace-pre-wrap px-6 pb-6 pt-3 font-display text-[17px]">
-                {result}
-              </pre>
+              <div className="py-4">
+                <pre className="ruled ml-6 whitespace-pre-wrap border-l-2 border-pink/40 py-3 pl-5 pr-6 font-lyric text-[17px]">
+                  {result}
+                </pre>
+              </div>
             ) : (
               <p className="px-6 py-5 text-[15px] leading-7">{result}</p>
             )
           ) : (
-            <div className="px-6 py-10">
-              <p className="font-display text-xl">
+            <div className="px-6 py-12">
+              <div className="mb-5 h-10 w-28">
+                <Waveform bars={14} tone="light" />
+              </div>
+              <p className="text-xl font-semibold">
                 {tab === "lyrics" ? "Your lyrics will appear here." : "Your prompt will appear here."}
               </p>
               <p className="mt-2 max-w-sm text-sm text-ink-soft">

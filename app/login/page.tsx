@@ -2,9 +2,10 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/browser";
+import Waveform from "@/components/Waveform";
 
 const field =
-  "w-full rounded-lg border border-line bg-sheet px-3.5 py-2.5 text-[15px] text-ink focus-visible:border-accent";
+  "w-full rounded-xl border border-line bg-sheet px-3.5 py-3 text-[15px] text-ink focus-visible:border-accent";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -33,34 +34,48 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="grid min-h-screen lg:grid-cols-2">
-      <section className="flex flex-col justify-between bg-ink p-8 text-white sm:p-12">
-        <span className="font-display text-xl font-semibold">Songwriting Studio</span>
-        <div className="my-12 max-w-md">
-          <h1 className="font-display text-4xl font-semibold leading-tight sm:text-5xl">
+    <main className="grid min-h-screen lg:grid-cols-[1.1fr_1fr]">
+      <section className="relative flex flex-col justify-between overflow-hidden bg-ink p-8 text-white sm:p-12">
+        <div className="flex items-center gap-2.5">
+          <span className="flex h-7 items-end gap-0.5" aria-hidden="true">
+            <span className="h-3 w-1 rounded-full bg-accent" />
+            <span className="h-7 w-1 rounded-full bg-pink" />
+            <span className="h-4 w-1 rounded-full bg-accent" />
+            <span className="h-6 w-1 rounded-full bg-amber" />
+          </span>
+          <span className="text-lg font-semibold tracking-tight">Songwriting Studio</span>
+        </div>
+
+        <div className="my-12 max-w-lg">
+          <h1 className="text-5xl font-semibold leading-[1.05] tracking-tight sm:text-6xl">
             Start with an idea. Leave with a song.
           </h1>
-          <p className="mt-5 text-base leading-7 text-white/70">
-            Generate lyrics in any genre and mood, or build a detailed prompt for your favorite
-            AI music generator. New accounts start with 10 credits.
+          <p className="mt-6 max-w-md text-lg leading-8 text-white/65">
+            Write lyrics in any genre, mood and language, or build a detailed prompt for your
+            favorite AI music generator.
+          </p>
+          <p className="mt-6 inline-block rounded-full bg-amber px-4 py-1.5 text-sm font-bold text-ink">
+            10 free credits when you sign up
           </p>
         </div>
-        <div className="flex items-end gap-1" aria-hidden="true">
-          {Array.from({ length: 10 }).map((_, i) => (
-            <span
-              key={i}
-              className="w-1.5 rounded-full bg-amber"
-              style={{ height: `${10 + i * 2}px` }}
-            />
-          ))}
+
+        <div className="h-24">
+          <Waveform active />
         </div>
       </section>
 
       <section className="flex items-center justify-center p-6 sm:p-12">
-        <form onSubmit={handleSubmit} className="w-full max-w-sm space-y-4">
-          <h2 className="font-display text-3xl font-semibold">
-            {mode === "login" ? "Log in" : "Create your account"}
-          </h2>
+        <form onSubmit={handleSubmit} className="w-full max-w-sm space-y-5">
+          <div>
+            <h2 className="text-3xl font-semibold tracking-tight">
+              {mode === "login" ? "Welcome back" : "Create your account"}
+            </h2>
+            <p className="mt-1.5 text-sm text-ink-soft">
+              {mode === "login"
+                ? "Log in to keep writing."
+                : "It takes a few seconds. No email confirmation needed."}
+            </p>
+          </div>
 
           <div>
             <label htmlFor="email" className="mb-1.5 block text-sm font-medium">Email</label>
@@ -100,7 +115,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-lg bg-accent px-5 py-3 font-semibold text-white hover:bg-accent-deep disabled:opacity-50"
+            className="w-full rounded-xl bg-accent px-5 py-3.5 font-semibold text-white shadow-[0_8px_20px_-8px_rgba(91,61,245,0.7)] hover:bg-accent-deep disabled:opacity-50"
           >
             {loading ? "Please wait..." : mode === "login" ? "Log in" : "Create account"}
           </button>
@@ -115,5 +130,5 @@ export default function LoginPage() {
         </form>
       </section>
     </main>
-  ); 
+  );
 }
